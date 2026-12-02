@@ -212,21 +212,17 @@ WHERE STUDENT.enrollment_status = TRUE AND STUDENT.disability_status != '';
 -- Find all students with disabilities who have actions items
 
 -- SELECT queries combining JOINs, aggregate functions, filtering, or grouping - 1
-SELECT AVG(LITERACY.score), school.locality_id, LITERACY_ASSESSMENT.assessment_code
-FROM LITERACY
-INNER JOIN literacy_assessment ON 
-LITERACY.assessment_code = LITERACY_ASSESSMENT.assessment_code
-INNER JOIN CLASS ON
-LITERACY.class_id = class.class_id
-INNER JOIN SCHOOL ON 
-class.school_id = school.school_id
-INNER JOIN locality ON 
-school.locality_id = locality.locality_id
-WHERE LITERACY.score IN (SELECT MAX(LITERACY.score)
-                        FROM LITERACY
-                        GROUP BY LITERACY.student_ID)  
-AND LOCALITY.country_id = 1
-GROUP BY SCHOOL.locality_id, LITERACY_ASSESSMENT.assessment_code;
+SELECT AVG(l.score) AS avg_best_score, s.locality_id, l.assessment_code
+FROM LITERACY l
+JOIN CLASS c    ON l.class_id = c.class_id
+JOIN SCHOOL s   ON c.school_id = s.school_id
+JOIN LOCALITY lo ON s.locality_id = lo.locality_id
+WHERE lo.country_id = 1
+  AND l.score = (SELECT MAX(l2.score)
+                 FROM LITERACY l2
+                 WHERE l2.student_ID = l.student_ID
+                   AND l2.assessment_code = l.assessment_code)
+GROUP BY s.locality_id, l.assessment_code;
 -- USE CASE: What is the literacy rate for a particular area?
 -- Literacy rate among kids in a specific grade in every locality in a country using only their best score
 
