@@ -126,6 +126,7 @@ JOIN SCHOOL s
     GROUP BY s.school_name, f.currency;
 --  Calculate the avg funding each school receives
 
+-- presentation
 SELECT s.first_name, s.last_name, ca.score
 FROM COMPETENCY ca 
 JOIN STUDENT s 
@@ -149,6 +150,7 @@ GROUP BY school.school_name
 ORDER BY score;
 -- 2.	Which schools have the lowest average literacy scores in a country?
 
+-- presentation
 SELECT class_id, COUNT(student_id) AS Num_Students
 FROM CLASS_STUDENT_TAKES
 WHERE class_student_takes.joined_on >= '2026-08-31'
@@ -204,6 +206,7 @@ COUNTRY_STATISTICS.country_id = COUNTRY.country_ID;
 -- Literacy rate for a country - include countries without statistics because this is important info on if these countries
 -- need more resources from the UN 
 
+-- presentation
 SELECT CONCAT(STUDENT.first_name, ' ', STUDENT.last_name) AS "Student Name", ACTIONITEM.item_description AS "Action items", ACTIONITEM.item_status AS "Action item status" 
 FROM ACTIONITEM 
 RIGHT JOIN STUDENT ON  
