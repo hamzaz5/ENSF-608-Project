@@ -223,8 +223,8 @@ WHERE lo.country_id = 1
                  WHERE l2.student_ID = l.student_ID
                    AND l2.assessment_code = l.assessment_code)
 GROUP BY s.locality_id, l.assessment_code;
--- USE CASE: What is the literacy rate for a particular area?
--- Literacy rate among kids in a specific grade in every locality in a country using only their best score
+-- USE CASE: What is the average literacy score in each area?
+-- Average of each student's best score on each literacy assessment, for every locality in a country
 
 
 -- Stored procedures, including at least one with an input parameter
