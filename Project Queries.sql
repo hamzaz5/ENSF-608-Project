@@ -126,6 +126,7 @@ JOIN SCHOOL s
     GROUP BY s.school_name, f.currency;
 --  Calculate the avg funding each school receives
 
+-- presentation
 SELECT s.first_name, s.last_name, ca.score
 FROM COMPETENCY ca 
 JOIN STUDENT s 
@@ -149,6 +150,7 @@ GROUP BY school.school_name
 ORDER BY score;
 -- 2.	Which schools have the lowest average literacy scores in a country?
 
+-- presentation
 SELECT class_id, COUNT(student_id) AS Num_Students
 FROM CLASS_STUDENT_TAKES
 WHERE class_student_takes.joined_on >= '2026-08-31'
@@ -204,31 +206,28 @@ COUNTRY_STATISTICS.country_id = COUNTRY.country_ID;
 -- Literacy rate for a country - include countries without statistics because this is important info on if these countries
 -- need more resources from the UN 
 
+-- presentation
 SELECT CONCAT(STUDENT.first_name, ' ', STUDENT.last_name) AS "Student Name", ACTIONITEM.item_description AS "Action items", ACTIONITEM.item_status AS "Action item status" 
 FROM ACTIONITEM 
 RIGHT JOIN STUDENT ON  
 STUDENT.student_id = ACTIONITEM.student_id 
 WHERE STUDENT.enrollment_status = TRUE AND STUDENT.disability_status != ''; 
--- Find all students with disabilities who have actions items
+-- Find all students with disabilities, whether or not they have action items
 
 -- SELECT queries combining JOINs, aggregate functions, filtering, or grouping - 1
-SELECT AVG(LITERACY.score), school.locality_id, LITERACY_ASSESSMENT.assessment_code
-FROM LITERACY
-INNER JOIN literacy_assessment ON 
-LITERACY.assessment_code = LITERACY_ASSESSMENT.assessment_code
-INNER JOIN CLASS ON
-LITERACY.class_id = class.class_id
-INNER JOIN SCHOOL ON 
-class.school_id = school.school_id
-INNER JOIN locality ON 
-school.locality_id = locality.locality_id
-WHERE LITERACY.score IN (SELECT MAX(LITERACY.score)
-                        FROM LITERACY
-                        GROUP BY LITERACY.student_ID)  
-AND LOCALITY.country_id = 1
-GROUP BY SCHOOL.locality_id, LITERACY_ASSESSMENT.assessment_code;
--- USE CASE: What is the literacy rate for a particular area?
--- Literacy rate among kids in a specific grade in every locality in a country using only their best score
+SELECT AVG(l.score) AS avg_best_score, s.locality_id, l.assessment_code
+FROM LITERACY l
+JOIN CLASS c    ON l.class_id = c.class_id
+JOIN SCHOOL s   ON c.school_id = s.school_id
+JOIN LOCALITY lo ON s.locality_id = lo.locality_id
+WHERE lo.country_id = 1
+  AND l.score = (SELECT MAX(l2.score)
+                 FROM LITERACY l2
+                 WHERE l2.student_ID = l.student_ID
+                   AND l2.assessment_code = l.assessment_code)
+GROUP BY s.locality_id, l.assessment_code;
+-- USE CASE: What is the average literacy score in each area?
+-- Average of each student's best score on each literacy assessment, for every locality in a country
 
 
 -- Stored procedures, including at least one with an input parameter
